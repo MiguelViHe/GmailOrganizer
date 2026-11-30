@@ -1,13 +1,27 @@
-import os
 import logging
+import os
+
+from utils import get_all_messages
 
 logger = logging.getLogger(__name__)
 
 def job_mark_old_as_read(service):
-	"""Job that marks old emails as read based on a query defined in the environment variable OLD_EMAIL_READ (defaulting to "older_than:30d label:Processed")"""
-	query = os.getenv("OLD_EMAIL_READ", "older_than:30d label:Processed label:Empleo_alertas is:unread")
-	results = service.users().messages().list(userId='me', q=query).execute()
-	messages = results.get('messages', [])
+	"""Job that marks old emails as read based on the environment variables OLD_EMAIL_READ_DAYS and OLD_EMAIL_READ_CATEGORY (defaulting to 30 days and "Empleo_alertas")"""
+	try:
+		days = int(os.getenv("OLD_EMAIL_READ_DAYS", "30"))
+		if days <= 0:
+			raise ValueError("Days must be greater than zero")
+	except ValueError as e:
+		logger.error(f"Invalid OLD_EMAIL_READ_DAYS: {e}")
+		return
+
+	category = os.getenv("OLD_EMAIL_READ_CATEGORY", "Empleo_alertas").strip()
+	if not category:
+		logger.error("OLD_EMAIL_READ_CATEGORY cannot be empty")
+		return
+	
+	query = f"older_than:{days}d label:Processed label:{category} is:unread"
+	messages = get_all_messages(service, query)
 
 	if not messages:
 		logger.info("No emails older than 30 days to mark as read available.")

@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 from auth.auth import get_auth_token
 from gmail_service import gmail_api_connection
 from jobs.job_classify_recent import job_classify_recent
+from jobs.job_delete_old import job_delete_old
 from jobs.job_mark_old_as_read import job_mark_old_as_read
 
 logger = logging.getLogger(__name__)
@@ -16,7 +17,7 @@ logger = logging.getLogger(__name__)
 def get_args():
 	"""Parse command line arguments"""
 	parser = argparse.ArgumentParser(description="Gmail Organizer")
-	parser.add_argument("job", type=str, help="Job to run (valid options: [classify_recent])")
+	parser.add_argument("job", type=str, choices=["classify_recent", "mark_old_as_read", "delete_old"], help="Job to run (valid options: [classify_recent], [mark_old_as_read], [delete_old])")
 	return parser.parse_args()
 
 def setup_logging():
@@ -86,8 +87,8 @@ def run(args):
 		job_classify_recent(service)
 	elif args.job == "mark_old_as_read":
 		job_mark_old_as_read(service)
-	else:
-		logger.warning(f"Unknown job: {args.job}")
+	elif args.job == "delete_old":
+		job_delete_old(service)
 
 def main():
 	setup_logging()

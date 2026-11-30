@@ -1,15 +1,23 @@
-import os
 import logging
+import os
+
 from organizer.classifier import classify_mail
-from utils import get_labels_map, create_label
+from utils import create_label, get_all_messages, get_labels_map
 
 logger = logging.getLogger(__name__)
 
 def job_classify_recent(service):
-	"""Job that classifies recent emails based on the CLASSIFY environment variable, (defaulting to "newer_than:1d -label:Processed")"""
-	query = os.getenv("CLASSIFY", "newer_than:1d -label:Processed")
-	results = service.users().messages().list(userId='me', q=query).execute()
-	messages = results.get('messages', [])
+	"""Job that classifies recent emails based on the environment variable CLASSIFY_DAYS (defaulting to 30 days)"""
+	try:
+		days = int(os.getenv("CLASSIFY_DAYS", "30"))
+		if days <= 0:
+			raise ValueError("Days must be greater than zero")
+	except ValueError as e:
+		logger.error(f"Invalid CLASSIFY_DAYS: {e}")
+		return
+	query = f"newer_than:{days}d -label:Processed"
+
+	messages = get_all_messages(service, query)
 
 	if not messages:
 		logger.info("No emails available.")

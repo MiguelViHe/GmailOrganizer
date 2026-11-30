@@ -43,7 +43,8 @@ RULES = [
 				"greenhouse-mail.io", "careers-noreply@telefonica.com", "santander@myworkday.com", "ust.com",
 				"notifications@ats.bizneo.com", "no-reply@msg.join.com", "seekingyou@talent.altia.es",
 				"adeccoseleccion@adecco.com", "teamsystem@myworkday.com", "noreply@madrid.org", "Bosch Group",
-				"notification@smartrecruiters.com", "HR@gmv.com"]
+				"notification@smartrecruiters.com", "HR@gmv.com", "seleccion@alten.es", "OFERTASAGUEDADIEZ@madrid.org",
+				"portal.empleo@sistemanacionalempleo.es"]
 			},
 			{
 				"subject_contains": ["solicitud de empleo", "se ha enviado tu solicitud"]
@@ -63,7 +64,7 @@ RULES = [
 		"priority": 89,
 		"conditions": [
 			{
-				"sender_contains": ["sieprod@madrid.org", "notificaciones@madrid.org"]
+				"sender_contains": ["sieprod@madrid.org", "notificaciones@madrid.org", "elena.perez.iniesta@madrid.org", "portal.empleo@sistemanacionalempleo.es"]
 			},
 			{
 				"subject_contains": []
@@ -132,7 +133,7 @@ RULES = [
 		"conditions": [
 			{
 				"sender_contains": ["carrefour", "ventaOnline@renfe.es", "correos@correos.com", "ETServer@iberia.es", "info@w.cinesa.es",
-                                    "itevelesa"]
+									"itevelesa", "no-reply@vinted.es"]
 			},
 			{
 				"subject_contains": 
