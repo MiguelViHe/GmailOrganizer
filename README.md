@@ -192,12 +192,25 @@ Log results
 
 **job_mark_old_as_read.py**
 
-Marks older processed promotional emails as read.
+Marks older processed emails as read.
 
 Key characteristics:
 
-* configurable query via environment variables
+* configurable query via environment variables (days and label)
 * efficient batch update using Gmail API
+* designed for scheduled execution
+
+---
+
+## Delete Old Emails
+
+**job_delete_old.py**
+
+Sends older processed emails to the trash.
+
+Key characteristics:
+
+* configurable query via environment variables (days and label)
 * designed for scheduled execution
 
 ---
@@ -210,9 +223,13 @@ Example `.env` file:
 CREDENTIALS_PATH=credentials/credentials.json
 TOKEN_PATH=credentials/token.json
 
-CLASSIFY_QUERY=newer_than:1d -label:Processed
+CLASSIFY_DAYS=90
 
-OLD_EMAIL_READ=older_than:30d label:Processed label:Promos is:unread
+OLD_EMAIL_READ_DAYS=30
+OLD_EMAIL_READ_CATEGORY="Empleo_alertas"
+
+OLD_EMAIL_DELETE_DAYS=40
+OLD_EMAIL_DELETE_CATEGORY="Empleo_alertas"
 ```
 
 This allows the system to adapt its behaviour without modifying the code.
@@ -257,6 +274,12 @@ Run the cleanup job:
 python src/main.py --job mark_old_as_read
 ```
 
+Run the deletion job:
+
+```
+python src/main.py --job delete_old
+```
+
 ---
 
 # Example Log Output
@@ -294,6 +317,7 @@ Automation tasks are implemented as independent **jobs**, such as:
 
 * `classify_recent`
 * `mark_old_as_read`
+* `dedelete_old`
 
 This design allows the system to run different workflows depending on the context and makes it easy to integrate external schedulers such as:
 
@@ -311,10 +335,13 @@ Query filters and execution parameters are defined through environment variables
 
 Examples include:
 
-* `CLASSIFY_QUERY`
-* `OLD_EMAIL_READ`
 * `CREDENTIALS_PATH`
 * `TOKEN_PATH`
+* `CLASSIFY_DAYS`
+* `OLD_EMAIL_READ_DAYS`
+* `OLD_EMAIL_READ_CATEGORY`
+* `OLD_EMAIL_DELETE_DAYS`
+* `OLD_EMAIL_DELETE_CATEGORY`
 
 Benefits:
 
